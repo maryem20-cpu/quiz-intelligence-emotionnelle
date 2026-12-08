@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quiz – Intelligence émotionnelle</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:20px;min-height:100vh;display:grid;place-items:center;background:linear-gradient(135deg,#fff0f6,#eee8ff);font-family:Arial,sans-serif;color:#3d304c}.card{width:min(680px,100%);background:#ffffffed;border-radius:26px;padding:clamp(22px,5vw,40px);box-shadow:0 15px 50px #6c4d8020;text-align:center}.art{font-size:65px;padding:25px;background:linear-gradient(120deg,#ffe0ed,#e7ddff);border-radius:20px;margin:20px 0}h1{font-size:clamp(28px,6vw,42px)}p{line-height:1.6;color:#766b80}.pill{display:inline-block;background:#f0e5fa;color:#765694;padding:8px 14px;border-radius:30px;font-size:13px}.progress{height:8px;background:#eee5f4;border-radius:20px;margin:20px 0;overflow:hidden}.bar{height:100%;background:#a77bc8;width:0}.options{display:grid;gap:10px;margin:22px 0}.opt,button{border:0;border-radius:14px;padding:14px;font-size:15px;cursor:pointer}.opt{background:#fff;border:1px solid #eadff0;text-align:left;color:#3d304c}.opt.sel{background:#f5eaff;border:2px solid #a77bc8}button{background:#936db6;color:white;font-weight:bold}button:disabled{opacity:.4;cursor:not-allowed}.secondary{background:#f0e7f7;color:#74558e}.actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px}.hide{display:none}.score{font-size:54px;color:#936db6;font-weight:bold}.note{font-size:12px;background:#f8f3fa;padding:12px;border-radius:12px;margin-top:22px}
+</style>
+<main class="card" id="welcome">
+<div class="pill">6 questions · 2 à 3 minutes</div><div class="art">🌷 🦋 💜</div>
+<h1>Comment réagissez-vous face aux émotions ?</h1>
+<p>Six petites situations de la vie quotidienne pour explorer ta façon de vivre les émotions, de réagir au stress et de comprendre les autres.</p>
+<p>Réponds spontanément : il n’y a pas de bonne ou de mauvaise réponse.</p>
+<button id="start">Commencer le quiz ✨</button>
+</main>
+<section class="card hide" id="quiz"><div class="pill">Ton parcours émotionnel</div><p id="counter"></p><div class="progress"><div class="bar" id="bar"></div></div><div class="art" id="art">💬</div><h2 id="question"></h2><div class="options" id="options"></div><div class="actions"><button class="secondary" id="back">← Retour</button><button id="next" disabled>Suivant →</button></div></section>
+<section class="card hide" id="result"><div class="pill">Ton résultat</div><div class="art" id="emoji">🦋</div><h1 id="title"></h1><div class="score" id="score"></div><p id="desc"></p><p id="advice"></p><div class="note">Ce mini-quiz est une activité ludique de réflexion personnelle. Le pourcentage est indicatif : ce n’est pas un test psychologique ou un diagnostic scientifique.</div><br><button class="secondary" id="again">Refaire le quiz ↻</button></section>
+<script>
+const Q=[
+["Un ami te critique devant les autres. Comment réagis-tu ?","🗣️",[["Je réponds immédiatement.",1],["Je garde mon calme et j’écoute.",3],["Je préfère partir.",2],["Je lui parle après, en privé.",3]]],
+["Tu es très stressé avant un examen. Que fais-tu ?","🌧️",[["Je panique facilement.",0],["Je respire et je m’organise.",3],["Je parle à quelqu’un.",2],["Je prends une petite pause.",2]]],
+["Une personne proche semble triste mais ne parle pas. Que fais-tu ?","🤍",[["Je lui demande ce qui ne va pas.",3],["Je lui laisse du temps.",2],["J’essaie de la faire rire.",2],["Je ne remarque pas toujours.",0]]],
+["Quand tu fais une erreur importante, quelle est ta réaction ?","🌱",[["Je me culpabilise.",0],["J’apprends de mon erreur.",3],["Je cherche un responsable.",0],["Je demande de l’aide.",2]]],
+["Quelqu’un te met très en colère. Que fais-tu ?","🔥",[["Je réagis sous le coup de la colère.",0],["Je prends du recul.",3],["J’essaie de comprendre son point de vue.",3],["Je préfère éviter le conflit.",1]]],
+["Un camarade réussit quelque chose que tu voulais réussir. Comment réagis-tu ?","🌟",[["Je suis heureux pour lui.",3],["Je me compare à lui.",1],["Ça me motive à progresser.",3],["Je ressens un peu de jalousie.",1]]]
+];
+let A=Array(6).fill(null),i=0;const el=id=>document.getElementById(id);
+function render(){let q=Q[i];el("counter").textContent=`Question ${i+1} / 6`;el("bar").style.width=((i+1)/6*100)+"%";el("art").textContent=q[1];el("question").textContent=q[0];el("options").innerHTML="";q[2].forEach((o,n)=>{let b=document.createElement("button");b.className="opt"+(A[i]===n?" sel":"");b.textContent=["💭 ","🌸 ","✨ ","🫶 "][n]+o[0];b.onclick=()=>{A[i]=n;render()};el("options").append(b)});el("back").style.visibility=i?"visible":"hidden";el("next").disabled=A[i]===null;el("next").textContent=i===5?"Voir mon résultat ✨":"Suivant →"}
+el("start").onclick=()=>{el("welcome").classList.add("hide");el("quiz").classList.remove("hide");render()};
+el("back").onclick=()=>{if(i){i--;render()}};
+el("next").onclick=()=>{if(A[i]===null)return;if(i<5){i++;render()}else result()};
+function result(){let n=A.reduce((s,a,k)=>s+Q[k][2][a][1],0),p=Math.round(n/18*100),r;
+if(p>=78)r=["L’esprit équilibré","🦋","Tu sembles souvent capable de prendre du recul, de reconnaître ce que tu ressens et de choisir une réaction réfléchie. Tu as de belles ressources pour traverser les situations émotionnelles.","Ton défi : continuer à écouter tes émotions sans oublier tes propres besoins."];
+else if(p>=56)r=["Le caméléon émotionnel","🦎","Tu adaptes ta réaction selon les situations. Tu peux prendre du recul, chercher du soutien et faire attention aux autres, même si certaines émotions prennent parfois le dessus.","Ton défi : laisser passer l’orage avant de choisir ta prochaine couleur."];
+else if(p>=34)r=["Le cœur sensible","🌷","Tu sembles vivre les situations avec beaucoup de sensibilité. Les réactions des autres peuvent te toucher, et tu découvres encore ce qui t’aide à retrouver ton équilibre.","Ton défi : accueillir tes émotions avec douceur et apprendre à les exprimer."];
+else r=["L’émotion spontanée","🔥","Tu réagis parfois rapidement lorsque la situation devient intense. C’est une occasion d’apprendre à reconnaître tes émotions et à choisir comment y répondre.","Ton défi : faire une petite pause, respirer et réfléchir avant d’agir."];
+el("quiz").classList.add("hide");el("result").classList.remove("hide");el("title").textContent=r[0];el("emoji").textContent=r[1];el("score").textContent=p+"%";el("desc").textContent=r[2];el("advice").textContent=r[3]}
+el("again").onclick=()=>{A=Array(6).fill(null);i=0;el("result").classList.add("hide");el("welcome").classList.remove("hide")};
+</script></html>
